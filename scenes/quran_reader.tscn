@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://gk67gkcvvdtf"]
 
-[ext_resource type="Script" path="res://scripts/quran_reader.gd" id="1_reader"]
-[ext_resource type="PackedScene" path="res://scenes/quran_page.tscn" id="2_page"]
+[ext_resource type="Script" uid="uid://d4lxaf06mvv1" path="res://scripts/quran_reader.gd" id="1_reader"]
+[ext_resource type="PackedScene" uid="uid://7dfilwvmh3vw" path="res://scenes/quran_page.tscn" id="2_page"]
 
-[node name="QuranReader" type="Control"]
+[node name="QuranReader" type="Control" unique_id=2022905183]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reader")
 
-[node name="BlackBackdrop" type="ColorRect" parent="."]
+[node name="BlackBackdrop" type="ColorRect" parent="." unique_id=1332854006]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="RootColumn" type="VBoxContainer" parent="."]
+[node name="RootColumn" type="VBoxContainer" parent="." unique_id=1868708768]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,45 +30,45 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 0
 
-[node name="TopStrip" type="HBoxContainer" parent="RootColumn"]
+[node name="TopStrip" type="HBoxContainer" parent="RootColumn" unique_id=115018461]
 layout_mode = 2
 alignment = 1
 
-[node name="MemorizeBtn" type="Button" parent="RootColumn/TopStrip"]
+[node name="MemorizeBtn" type="Button" parent="RootColumn/TopStrip" unique_id=1488537895]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
 theme_override_font_sizes/font_size = 15
 toggle_mode = true
-flat = true
 text = "Hide Ayas: OFF"
+flat = true
 
-[node name="CenterLayout" type="HBoxContainer" parent="RootColumn"]
+[node name="CenterLayout" type="HBoxContainer" parent="RootColumn" unique_id=1085998690]
 layout_mode = 2
 size_flags_vertical = 3
 layout_direction = 3
 theme_override_constants/separation = 8
 
-[node name="PrevPageBtn" type="Button" parent="RootColumn/CenterLayout"]
+[node name="PrevPageBtn" type="Button" parent="RootColumn/CenterLayout" unique_id=1110266134]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-flat = true
 text = "→"
+flat = true
 
-[node name="PageSlot" type="AspectRatioContainer" parent="RootColumn/CenterLayout"]
+[node name="PageSlot" type="AspectRatioContainer" parent="RootColumn/CenterLayout" unique_id=268362816]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 ratio = 0.72
 
-[node name="PageView" parent="RootColumn/CenterLayout/PageSlot" instance=ExtResource("2_page")]
+[node name="PageView" parent="RootColumn/CenterLayout/PageSlot" unique_id=1232307516 instance=ExtResource("2_page")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="NextPageBtn" type="Button" parent="RootColumn/CenterLayout"]
+[node name="NextPageBtn" type="Button" parent="RootColumn/CenterLayout" unique_id=1834258970]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-flat = true
 text = "←"
+flat = true

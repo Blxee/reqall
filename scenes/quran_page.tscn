@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://7dfilwvmh3vw"]
 
-[ext_resource type="Script" path="res://scripts/quran_page.gd" id="1_page"]
+[ext_resource type="Script" uid="uid://dgeqvwxs523aq" path="res://scripts/quran_page.gd" id="1_page"]
+[ext_resource type="FontFile" path="res://assets/fonts/arb_font_bold.ttf" id="2_footer_font"]
 
-[node name="QuranPage" type="Control"]
+[node name="QuranPage" type="Control" unique_id=1345589260]
 custom_minimum_size = Vector2(560, 760)
 layout_mode = 3
 anchors_preset = 15
@@ -12,7 +13,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_page")
 
-[node name="BlackBg" type="ColorRect" parent="."]
+[node name="BlackBg" type="ColorRect" parent="." unique_id=1225079536]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,7 +23,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="ContentMargin" type="MarginContainer" parent="."]
+[node name="ContentMargin" type="MarginContainer" parent="." unique_id=818570717]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,21 +35,21 @@ theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 40
 theme_override_constants/margin_bottom = 24
 
-[node name="PageColumn" type="VBoxContainer" parent="ContentMargin"]
+[node name="PageColumn" type="VBoxContainer" parent="ContentMargin" unique_id=1472610679]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LinesBox" type="VBoxContainer" parent="ContentMargin/PageColumn"]
+[node name="LinesBox" type="VBoxContainer" parent="ContentMargin/PageColumn" unique_id=1280801833]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 alignment = 1
 
-[node name="FooterPageLabel" type="Label" parent="ContentMargin/PageColumn"]
+[node name="FooterPageLabel" type="Label" parent="ContentMargin/PageColumn" unique_id=1869654860]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_fonts/font = ExtResource("2_footer_font")
 theme_override_font_sizes/font_size = 18
-text = "٢"
+text = "2"
 horizontal_alignment = 1
-text_direction = 2
