@@ -1,9 +1,9 @@
-[gd_scene format=3 uid="uid://dvxu28xa82foj"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://d4lxaf06mvv1" path="res://scripts/quran_reader.gd" id="1_reader"]
+[ext_resource type="Script" path="res://scripts/quran_reader.gd" id="1_reader"]
 [ext_resource type="PackedScene" path="res://scenes/quran_page.tscn" id="2_page"]
 
-[node name="QuranReader" type="Control" unique_id=1162359456]
+[node name="QuranReader" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reader")
 
-[node name="BlackBackdrop" type="ColorRect" parent="." unique_id=535002496]
+[node name="BlackBackdrop" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,37 +21,54 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="CenterLayout" type="HBoxContainer" parent="." unique_id=1473722498]
+[node name="RootColumn" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopStrip" type="HBoxContainer" parent="RootColumn"]
+layout_mode = 2
+alignment = 1
+
+[node name="MemorizeBtn" type="Button" parent="RootColumn/TopStrip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_font_sizes/font_size = 15
+toggle_mode = true
+flat = true
+text = "Hide Ayas: OFF"
+
+[node name="CenterLayout" type="HBoxContainer" parent="RootColumn"]
+layout_mode = 2
+size_flags_vertical = 3
 layout_direction = 3
 theme_override_constants/separation = 8
 
-[node name="PrevPageBtn" type="Button" parent="CenterLayout" unique_id=1196292095]
+[node name="PrevPageBtn" type="Button" parent="RootColumn/CenterLayout"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-text = "→"
 flat = true
+text = "→"
 
-[node name="PageSlot" type="AspectRatioContainer" parent="CenterLayout" unique_id=23131172]
+[node name="PageSlot" type="AspectRatioContainer" parent="RootColumn/CenterLayout"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 ratio = 0.72
 
-[node name="PageView" parent="CenterLayout/PageSlot" unique_id=1555121353 instance=ExtResource("2_page")]
+[node name="PageView" parent="RootColumn/CenterLayout/PageSlot" instance=ExtResource("2_page")]
 unique_name_in_owner = true
 layout_mode = 2
-base_font_size = 45
 
-[node name="NextPageBtn" type="Button" parent="CenterLayout" unique_id=981888438]
+[node name="NextPageBtn" type="Button" parent="RootColumn/CenterLayout"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-text = "←"
 flat = true
+text = "←"

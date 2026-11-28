@@ -1,14 +1,17 @@
 extends Control
 class_name QuranReader
-## Minimal black-and-white Mushaf page viewer with RTL keyboard, swipe, and arrow navigation.
+## Minimal black-and-white Mushaf page viewer with togglable memorization mode.
 
 var current_page: int = QuranRepo.PAGE_MIN
+var memorize_mode: bool = false
+
 var _drag_start: Vector2 = Vector2.ZERO
 var _dragging: bool = false
 
 @onready var _page: QuranPage = %PageView
 @onready var _prev_btn: Button = %PrevPageBtn
 @onready var _next_btn: Button = %NextPageBtn
+@onready var _memorize_btn: Button = %MemorizeBtn
 
 
 func _ready() -> void:
@@ -16,6 +19,8 @@ func _ready() -> void:
 	_next_btn.add_theme_font_override("font", QuranRepo.UI_BOLD_FONT)
 	_prev_btn.pressed.connect(prev_page)
 	_next_btn.pressed.connect(next_page)
+	_memorize_btn.toggled.connect(_on_memorize_toggled)
+	_update_memorize_label()
 	go_to_page(current_page)
 
 
@@ -35,6 +40,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif ke.keycode == KEY_END:
 				go_to_page(QuranRepo.PAGE_MAX)
 				get_viewport().set_input_as_handled()
+			elif ke.keycode == KEY_M:
+				set_memorize_mode(not memorize_mode)
+				get_viewport().set_input_as_handled()
+			elif ke.keycode == KEY_R and memorize_mode:
+				_page.reset_hidden_verses()
+				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -51,8 +62,26 @@ func _unhandled_input(event: InputEvent) -> void:
 						prev_page()
 
 
+func set_memorize_mode(enabled: bool) -> void:
+	memorize_mode = enabled
+	_memorize_btn.set_pressed_no_signal(enabled)
+	_update_memorize_label()
+	_page.set_memorize_mode(enabled)
+
+
+func _on_memorize_toggled(toggled_on: bool) -> void:
+	memorize_mode = toggled_on
+	_update_memorize_label()
+	_page.set_memorize_mode(toggled_on)
+
+
+func _update_memorize_label() -> void:
+	_memorize_btn.text = "Hide Ayas: ON" if memorize_mode else "Hide Ayas: OFF"
+
+
 func go_to_page(page_number: int) -> void:
 	current_page = clampi(page_number, QuranRepo.PAGE_MIN, QuranRepo.PAGE_MAX)
+	_page.memorize_mode = memorize_mode
 	_page.load_page(current_page)
 	_prev_btn.disabled = current_page <= QuranRepo.PAGE_MIN
 	_next_btn.disabled = current_page >= QuranRepo.PAGE_MAX

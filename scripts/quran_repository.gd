@@ -8,8 +8,6 @@ const CACHE_LIMIT := 9
 const MUSHAF_FONT: FontFile = preload("res://assets/fonts/aalmaghrabi.ttf")
 const UI_BOLD_FONT: FontFile = preload("res://assets/fonts/arb_font_bold.ttf")
 
-const ARABIC_INDIC_DIGITS := ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
-
 var _page_cache: Dictionary = {}
 var _cache_order: Array[int] = []
 
@@ -36,15 +34,3 @@ func get_page(page_number: int) -> Dictionary:
 		var oldest: int = _cache_order.pop_front()
 		_page_cache.erase(oldest)
 	return parsed
-
-
-static func to_arabic_indic(value: Variant) -> String:
-	var s := str(value)
-	var out := ""
-	for i in s.length():
-		var code := s.unicode_at(i)
-		if code >= 48 and code <= 57:
-			out += ARABIC_INDIC_DIGITS[code - 48]
-		else:
-			out += s[i]
-	return out
