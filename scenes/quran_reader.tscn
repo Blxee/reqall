@@ -11,6 +11,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reader")
+metadata/_edit_lock_ = true
+metadata/_edit_group_ = true
 
 [node name="BlackBackdrop" type="ColorRect" parent="." unique_id=1332854006]
 layout_mode = 1
@@ -49,13 +51,6 @@ size_flags_vertical = 3
 layout_direction = 3
 theme_override_constants/separation = 8
 
-[node name="PrevPageBtn" type="Button" parent="RootColumn/CenterLayout" unique_id=1110266134]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-text = "→"
-flat = true
-
 [node name="PageSlot" type="AspectRatioContainer" parent="RootColumn/CenterLayout" unique_id=268362816]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -65,10 +60,3 @@ ratio = 0.72
 [node name="PageView" parent="RootColumn/CenterLayout/PageSlot" unique_id=1232307516 instance=ExtResource("2_page")]
 unique_name_in_owner = true
 layout_mode = 2
-
-[node name="NextPageBtn" type="Button" parent="RootColumn/CenterLayout" unique_id=1834258970]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-text = "←"
-flat = true

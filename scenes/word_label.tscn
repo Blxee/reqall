@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b6oi1w8bhfs30"]
 
-[ext_resource type="Script" path="res://scripts/word_label.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/aalmaghrabi.ttf" id="2_font"]
+[ext_resource type="Script" uid="uid://c17v2pcaqrb1w" path="res://scripts/word_label.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://coswdltumlvjg" path="res://assets/fonts/aalmaghrabi.ttf" id="2_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hidden"]
 content_margin_left = 0.0
@@ -16,8 +16,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="WordLabel" type="Label"]
-size_flags_vertical = 4
+[node name="WordLabel" type="Label" unique_id=10711589]
 mouse_filter = 0
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
