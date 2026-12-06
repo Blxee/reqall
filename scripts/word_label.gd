@@ -1,8 +1,25 @@
+@tool
 extends Label
 class_name WordLabel
 ## Inspector-editable word label with memorization hide/reveal state.
 
 signal aya_pressed(surah_num: int, verse_num: int)
+
+@export_range(12, 96, 1) var font_size: int = 36:
+	set(value):
+		font_size = maxi(12, value)
+		_base_font_size = maxi(12, font_size + _font_size_boost)
+		_apply_font_settings()
+
+@export_range(0.0, 0.8, 0.05) var font_embolden: float = 0.20:
+	set(value):
+		font_embolden = clampf(value, 0.0, 0.8)
+		_apply_font_settings()
+
+@export var word_font: Font = preload("res://assets/fonts/aalmaghrabi.ttf"):
+	set(value):
+		word_font = value
+		_apply_font_settings()
 
 @export var hidden_font_color: Color = Color(0.0, 0.0, 0.0, 0.0)
 @export var hidden_style: StyleBox
@@ -14,12 +31,36 @@ var _shown_color: Color = Color.WHITE
 var _shown_style: StyleBox
 var _has_shown_color: bool = false
 var _is_hidden: bool = false
-var _base_font_size: int = 34
+var _font_size_boost: int = 0
+var _base_font_size: int = 36
+var _font_scale: float = 1.0
+
+static var _emboldened_font_cache: Dictionary = {}
 
 
 func _ready() -> void:
+	_apply_font_settings()
 	_capture_inspector_defaults()
-	_apply_visibility()
+	if not Engine.is_editor_hint():
+		_apply_visibility()
+
+
+func _apply_font_settings() -> void:
+	var target_size := maxi(12, roundi(float(_base_font_size) * _font_scale))
+	add_theme_font_size_override("font_size", target_size)
+
+	if word_font != null:
+		if font_embolden <= 0.001:
+			add_theme_font_override("font", word_font)
+		else:
+			var key := "%s:%.2f" % [word_font.resource_path, font_embolden]
+			var fv: FontVariation = _emboldened_font_cache.get(key)
+			if fv == null:
+				fv = FontVariation.new()
+				fv.base_font = word_font
+				fv.variation_embolden = font_embolden
+				_emboldened_font_cache[key] = fv
+			add_theme_font_override("font", fv)
 
 
 func _sync_hidden_style_margins() -> void:
@@ -51,14 +92,14 @@ func setup(word_text: String, surah_num: int, verse_num: int, font_size_boost: i
 	text = word_text.strip_edges()
 	surah_number = surah_num
 	verse_number = verse_num
-	_base_font_size = maxi(12, get_theme_font_size("font_size") + font_size_boost)
-	if font_size_boost != 0:
-		add_theme_font_size_override("font_size", _base_font_size)
+	_font_size_boost = font_size_boost
+	_base_font_size = maxi(12, font_size + font_size_boost)
+	_apply_font_settings()
 
 
 func set_font_scale(scale_factor: float) -> void:
-	var target := maxi(12, roundi(float(_base_font_size) * scale_factor))
-	add_theme_font_size_override("font_size", target)
+	_font_scale = clampf(scale_factor, 0.45, 2.0)
+	_apply_font_settings()
 
 
 func set_ayah_palette(shown_color: Color, custom_hidden_style: StyleBox = null) -> void:

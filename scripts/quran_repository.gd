@@ -10,17 +10,42 @@ const UI_BOLD_FONT: FontFile = preload("res://assets/fonts/arb_font_bold.ttf")
 
 var _page_cache: Dictionary = {}
 var _cache_order: Array[int] = []
+var _surahs: Array[Dictionary] = []
 var _surah_verse_offsets: Dictionary = {}
 var _offsets_loaded: bool = false
 
 
 func get_global_ayah_index(surah_num: int, verse_num: int) -> int:
-	_ensure_surah_offsets()
+	_ensure_surah_data()
 	var base := int(_surah_verse_offsets.get(surah_num, 0))
 	return base + maxi(0, verse_num - 1)
 
 
-func _ensure_surah_offsets() -> void:
+func get_surahs() -> Array[Dictionary]:
+	_ensure_surah_data()
+	return _surahs
+
+
+func get_surah_for_page(page_number: int) -> Dictionary:
+	_ensure_surah_data()
+	if _surahs.is_empty():
+		return {}
+	var page_data := get_page(page_number)
+	var page_lt := str(page_data.get("page_surah_title_lt", "")).strip_edges()
+	if not page_lt.is_empty():
+		for entry in _surahs:
+			if str(entry.get("title_latin", "")).strip_edges() == page_lt:
+				return entry
+	var matched: Dictionary = _surahs[0]
+	for entry in _surahs:
+		if int(entry.get("page_debut_content", 9999)) <= page_number:
+			matched = entry
+		else:
+			break
+	return matched
+
+
+func _ensure_surah_data() -> void:
 	if _offsets_loaded:
 		return
 	_offsets_loaded = true
@@ -35,6 +60,7 @@ func _ensure_surah_offsets() -> void:
 		if typeof(entry_variant) != TYPE_DICTIONARY:
 			continue
 		var entry: Dictionary = entry_variant
+		_surahs.append(entry)
 		var s_num := int(entry.get("surah_number", 0))
 		var v_count := int(entry.get("surah_verses_count", 0))
 		if s_num > 0:

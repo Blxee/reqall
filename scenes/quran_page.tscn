@@ -30,14 +30,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 36
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 36
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 16
 
 [node name="PageColumn" type="VBoxContainer" parent="ContentMargin" unique_id=1472610679]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="LinesBox" type="VBoxContainer" parent="ContentMargin/PageColumn" unique_id=1280801833]
 unique_name_in_owner = true

@@ -45,13 +45,11 @@ theme_override_font_sizes/font_size = 15
 toggle_mode = true
 text = "Hide Ayas: OFF"
 
-[node name="ThemeBtn" type="Button" parent="RootColumn/TopStrip" unique_id=1954281731]
+[node name="ThemeBtn" type="OptionButton" parent="RootColumn/TopStrip" unique_id=1954281731]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.858824, 0.698039, 1)
 theme_override_font_sizes/font_size = 15
-toggle_mode = true
-text = "Theme: Dark"
 
 [node name="CenterLayout" type="HBoxContainer" parent="RootColumn" unique_id=1085998690]
 layout_mode = 2

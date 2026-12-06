@@ -107,15 +107,15 @@ func _run_tests() -> void:
 	# Check Gruvbox Dark default and subtle ayah gradient color-coding on page 2
 	var backdrop: ColorRect = reader.get_node("BlackBackdrop")
 	var page_bg: ColorRect = page.get_node("BlackBg")
-	var theme_btn: Button = reader.get_node("%ThemeBtn")
+	var theme_btn: OptionButton = reader.get_node("%ThemeBtn")
 	if not backdrop.color.is_equal_approx(GruvboxTheme.DARK_PALETTE["bg0"]):
 		_fail("Expected Gruvbox Dark bg0 on BlackBackdrop")
 		return
 	if not page_bg.color.is_equal_approx(GruvboxTheme.DARK_PALETTE["bg0"]):
 		_fail("Expected Gruvbox Dark bg0 on PageBg")
 		return
-	if theme_btn.text != "Theme: Dark":
-		_fail("Expected ThemeBtn text 'Theme: Dark', got '%s'" % theme_btn.text)
+	if theme_btn.get_item_text(theme_btn.selected) != "Gruvbox Dark":
+		_fail("Expected ThemeBtn selection 'Gruvbox Dark', got '%s'" % theme_btn.get_item_text(theme_btn.selected))
 		return
 
 	var verse_colors_dark: Dictionary = {}
@@ -145,8 +145,8 @@ func _run_tests() -> void:
 	reader.set_theme_mode(GruvboxTheme.Mode.LIGHT)
 	await process_frame
 
-	if theme_btn.text != "Theme: Light":
-		_fail("Expected ThemeBtn text 'Theme: Light', got '%s'" % theme_btn.text)
+	if theme_btn.get_item_text(theme_btn.selected) != "Gruvbox Light":
+		_fail("Expected ThemeBtn selection 'Gruvbox Light', got '%s'" % theme_btn.get_item_text(theme_btn.selected))
 		return
 	if not backdrop.color.is_equal_approx(GruvboxTheme.LIGHT_PALETTE["bg0"]):
 		_fail("Expected Gruvbox Light bg0 on BlackBackdrop")
@@ -172,7 +172,40 @@ func _run_tests() -> void:
 						return
 				light_idx += 1
 
-	reader.set_theme_mode(GruvboxTheme.Mode.DARK)
+	# Verify Gruvbox Dark Hard, Gruvbox Light Hard, and Tokyo Night schemes
+	reader.set_memorize_mode(false)
+	for scheme_id: GruvboxTheme.Scheme in [
+		GruvboxTheme.Scheme.GRUVBOX_DARK_HARD,
+		GruvboxTheme.Scheme.GRUVBOX_LIGHT_HARD,
+		GruvboxTheme.Scheme.TOKYO_NIGHT,
+	]:
+		reader.set_color_scheme(scheme_id)
+		await process_frame
+		var expected_p := GruvboxTheme.get_palette(scheme_id)
+		var expected_name := GruvboxTheme.get_scheme_name(scheme_id)
+		if theme_btn.get_item_text(theme_btn.selected) != expected_name:
+			_fail("Expected selector text '%s', got '%s'" % [expected_name, theme_btn.get_item_text(theme_btn.selected)])
+			return
+		if not backdrop.color.is_equal_approx(expected_p["bg0"]) or not page_bg.color.is_equal_approx(expected_p["bg0"]):
+			_fail("Background mismatch for scheme %s" % expected_name)
+			return
+
+	# Check Tokyo Night subtle ayah gradient distinctness
+	var tn_colors: Dictionary = {}
+	for line in lines_box.get_children():
+		for child in line.get_children():
+			if child is WordLabel:
+				var tc: Color = child.get_theme_color("font_color")
+				if tc.get_luminance() < 0.55:
+					_fail("Tokyo Night word luminance too low: %s" % tc)
+					return
+				tn_colors[int(child.verse_number)] = tc
+	for v in range(1, 7):
+		if tn_colors[v].is_equal_approx(tn_colors[v + 1]):
+			_fail("Tokyo Night adjacent verses 1:%d and 1:%d should have distinct gradient colors" % [v, v + 1])
+			return
+
+	reader.set_color_scheme(GruvboxTheme.Scheme.GRUVBOX_DARK)
 	reader.set_memorize_mode(false)
 
 	# Check wrapped verse page 3 and multi-surah continuity
@@ -220,5 +253,24 @@ func _run_tests() -> void:
 		return
 	sym.queue_free()
 
-	print("VERIFY_OK: component scenes, normal digits, Gruvbox Dark/Light themes, ayah gradients, consistent widths, AyahSymbol rosette, and memorization mode passed.")
+	# Check WordLabel exported font_size & font_embolden and SurahBanner ornamental setup
+	var w_inst: WordLabel = load("res://scenes/word_label.tscn").instantiate()
+	if w_inst.font_size != 36 or not is_equal_approx(w_inst.font_embolden, 0.2):
+		_fail("Expected WordLabel default font_size=36, font_embolden=0.2, got %d, %.2f" % [w_inst.font_size, w_inst.font_embolden])
+		return
+	w_inst.font_size = 42
+	if w_inst.get_theme_font_size("font_size") != 42:
+		_fail("WordLabel exported font_size setter did not update theme font_size")
+		return
+	w_inst.queue_free()
+
+	var b_inst: SurahBanner = load("res://scenes/surah_banner.tscn").instantiate()
+	b_inst.set_surah("", "الفاتحة", 4)
+	b_inst.set_theme_colors(GruvboxTheme.DARK_PALETTE["bg1"], GruvboxTheme.DARK_PALETTE["yellow0"], GruvboxTheme.DARK_PALETTE["fg0"], GruvboxTheme.DARK_PALETTE["yellow1"])
+	if not b_inst.accent_color.is_equal_approx(GruvboxTheme.DARK_PALETTE["yellow1"]):
+		_fail("SurahBanner accent_color mismatch")
+		return
+	b_inst.queue_free()
+
+	print("VERIFY_OK: component scenes, normal digits, Gruvbox Dark/Light themes, ayah gradients, consistent widths, AyahSymbol rosette, SurahBanner cartouche, and memorization mode passed.")
 	quit(0)

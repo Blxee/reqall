@@ -14,7 +14,7 @@ const GruvboxTheme := preload("res://scripts/gruvbox_theme.gd")
 
 var page_number: int = 2
 var memorize_mode: bool = false
-var theme_mode: GruvboxTheme.Mode = GruvboxTheme.Mode.DARK
+var color_scheme: GruvboxTheme.Scheme = GruvboxTheme.Scheme.GRUVBOX_DARK
 
 var _page_data: Dictionary = {}
 var _revealed_verses: Dictionary = {} # "surah:verse" -> true
@@ -46,10 +46,14 @@ func _notification(what: int) -> void:
 		_fit_page_to_bounds()
 
 
-func set_theme_mode(mode: GruvboxTheme.Mode) -> void:
-	theme_mode = mode
+func set_color_scheme(scheme: GruvboxTheme.Scheme) -> void:
+	color_scheme = scheme
 	if is_node_ready():
 		_apply_theme()
+
+
+func set_theme_mode(mode: GruvboxTheme.Mode) -> void:
+	set_color_scheme(GruvboxTheme.scheme_from_mode(mode))
 
 
 func load_page(p_number: int) -> void:
@@ -126,7 +130,7 @@ func _rebuild() -> void:
 
 	var is_intro := str(_page_data.get("is_intro", "")) == "1"
 	var boost := intro_font_size_boost if is_intro else 0
-	_lines_box.add_theme_constant_override("separation", 12 if is_intro else 4)
+	_lines_box.add_theme_constant_override("separation", 12 if is_intro else 2)
 
 	var last_surah_num := 0
 	var last_verse_num := 0
@@ -269,7 +273,7 @@ func _make_verse_medallion(verse_number_str: String, surah_num: int, verse_num: 
 
 
 func _get_verse_colors(surah_num: int, verse_num: int) -> Dictionary:
-	var p := GruvboxTheme.get_palette(theme_mode)
+	var p := GruvboxTheme.get_palette(color_scheme)
 	if not color_code_ayahs or surah_num <= 0 or verse_num <= 0:
 		return {
 			"stop_index": -1,
@@ -280,7 +284,7 @@ func _get_verse_colors(surah_num: int, verse_num: int) -> Dictionary:
 			"hidden_border": p["bg2"],
 		}
 	var global_idx := QuranRepo.get_global_ayah_index(surah_num, verse_num)
-	return GruvboxTheme.get_ayah_style(theme_mode, global_idx)
+	return GruvboxTheme.get_ayah_style(color_scheme, global_idx)
 
 
 func _get_hidden_style_for_verse(colors: Dictionary) -> StyleBoxFlat:
@@ -300,7 +304,7 @@ func _get_hidden_style_for_verse(colors: Dictionary) -> StyleBoxFlat:
 
 
 func _apply_theme() -> void:
-	var p := GruvboxTheme.get_palette(theme_mode)
+	var p := GruvboxTheme.get_palette(color_scheme)
 	_hidden_styles_by_stop.clear()
 
 	if is_instance_valid(_page_bg):
@@ -308,12 +312,15 @@ func _apply_theme() -> void:
 	if is_instance_valid(_footer_page):
 		_footer_page.add_theme_color_override("font_color", p["fg4"])
 
-	var banner_border: Color = p["bg3"].lerp(p["yellow0"], 0.25)
+	var b_acc: Color = p.get("banner_accent", p["yellow1"])
+	var banner_border: Color = p["bg3"].lerp(b_acc, 0.35)
+	var banner_accent: Color = p["fg3"].lerp(b_acc, 0.55)
 	for banner: SurahBanner in _surah_banners:
 		if is_instance_valid(banner):
-			banner.set_theme_colors(p["bg1"], banner_border, p["fg0"])
+			banner.set_theme_colors(p["bg1"], banner_border, p["fg0"], banner_accent)
 
-	var hizb_color: Color = p["fg3"].lerp(p["yellow0"], 0.55)
+	var h_acc: Color = p.get("hizb_accent", p["yellow0"])
+	var hizb_color: Color = p["fg3"].lerp(h_acc, 0.55)
 	for hizb: HizbSymbol in _hizb_symbols:
 		if is_instance_valid(hizb):
 			hizb.star_color = hizb_color
@@ -376,7 +383,7 @@ func _fit_page_to_bounds() -> void:
 func _apply_content_scale(scale_factor: float) -> void:
 	_current_scale = scale_factor
 	var is_intro := str(_page_data.get("is_intro", "")) == "1"
-	var base_vsep := 12.0 if is_intro else 4.0
+	var base_vsep := 12.0 if is_intro else 2.0
 	_lines_box.add_theme_constant_override("separation", maxi(1, roundi(base_vsep * scale_factor)))
 	var hsep := maxi(1, roundi(4.0 * scale_factor))
 	for row: HBoxContainer in _line_rows:
