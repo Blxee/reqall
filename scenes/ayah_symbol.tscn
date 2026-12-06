@@ -3,36 +3,12 @@
 [ext_resource type="Script" path="res://scripts/ayah_symbol.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/arb_font_bold.ttf" id="2_font"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_medallion"]
-content_margin_left = 7.0
-content_margin_top = 1.0
-content_margin_right = 7.0
-content_margin_bottom = 1.0
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.85, 0.85, 0.85, 1)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-
-[node name="AyahSymbol" type="PanelContainer"]
+[node name="AyahSymbol" type="Control"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 3
+anchors_preset = 0
 size_flags_vertical = 4
 mouse_filter = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_medallion")
 script = ExtResource("1_script")
-
-[node name="NumberLabel" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 22
-text = "1"
-horizontal_alignment = 1
-vertical_alignment = 1
+medallion_font = ExtResource("2_font")

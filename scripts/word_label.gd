@@ -14,11 +14,21 @@ var _shown_color: Color = Color.WHITE
 var _shown_style: StyleBox
 var _has_shown_color: bool = false
 var _is_hidden: bool = false
+var _base_font_size: int = 34
 
 
 func _ready() -> void:
 	_capture_inspector_defaults()
 	_apply_visibility()
+
+
+func _sync_hidden_style_margins() -> void:
+	if hidden_style != null and _shown_style != null:
+		# Match content margins between shown and hidden styleboxes to prevent layout jitter.
+		hidden_style.content_margin_left = maxf(0.0, _shown_style.get_margin(SIDE_LEFT))
+		hidden_style.content_margin_top = maxf(0.0, _shown_style.get_margin(SIDE_TOP))
+		hidden_style.content_margin_right = maxf(0.0, _shown_style.get_margin(SIDE_RIGHT))
+		hidden_style.content_margin_bottom = maxf(0.0, _shown_style.get_margin(SIDE_BOTTOM))
 
 
 func _capture_inspector_defaults() -> void:
@@ -33,12 +43,7 @@ func _capture_inspector_defaults() -> void:
 		_shown_style.content_margin_top = 0.0
 		_shown_style.content_margin_right = 0.0
 		_shown_style.content_margin_bottom = 0.0
-	if hidden_style != null:
-		# Match content margins between shown and hidden styleboxes to prevent layout jitter.
-		hidden_style.content_margin_left = maxf(0.0, _shown_style.get_margin(SIDE_LEFT))
-		hidden_style.content_margin_top = maxf(0.0, _shown_style.get_margin(SIDE_TOP))
-		hidden_style.content_margin_right = maxf(0.0, _shown_style.get_margin(SIDE_RIGHT))
-		hidden_style.content_margin_bottom = maxf(0.0, _shown_style.get_margin(SIDE_BOTTOM))
+	_sync_hidden_style_margins()
 	_has_shown_color = true
 
 
@@ -46,9 +51,24 @@ func setup(word_text: String, surah_num: int, verse_num: int, font_size_boost: i
 	text = word_text.strip_edges()
 	surah_number = surah_num
 	verse_number = verse_num
+	_base_font_size = maxi(12, get_theme_font_size("font_size") + font_size_boost)
 	if font_size_boost != 0:
-		var base_size := get_theme_font_size("font_size")
-		add_theme_font_size_override("font_size", maxi(12, base_size + font_size_boost))
+		add_theme_font_size_override("font_size", _base_font_size)
+
+
+func set_font_scale(scale_factor: float) -> void:
+	var target := maxi(12, roundi(float(_base_font_size) * scale_factor))
+	add_theme_font_size_override("font_size", target)
+
+
+func set_ayah_palette(shown_color: Color, custom_hidden_style: StyleBox = null) -> void:
+	_capture_inspector_defaults()
+	_shown_color = shown_color
+	if custom_hidden_style != null:
+		hidden_style = custom_hidden_style
+		_sync_hidden_style_margins()
+	if is_node_ready():
+		_apply_visibility()
 
 
 func set_word_hidden(hidden: bool) -> void:

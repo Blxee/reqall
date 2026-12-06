@@ -21,7 +21,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.156863, 0.156863, 0.156863, 1)
 
 [node name="RootColumn" type="VBoxContainer" parent="." unique_id=1868708768]
 layout_mode = 1
@@ -30,20 +30,28 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 4
 
 [node name="TopStrip" type="HBoxContainer" parent="RootColumn" unique_id=115018461]
 layout_mode = 2
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="MemorizeBtn" type="Button" parent="RootColumn/TopStrip" unique_id=1488537895]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_colors/font_color = Color(0.921569, 0.858824, 0.698039, 1)
 theme_override_font_sizes/font_size = 15
 toggle_mode = true
 text = "Hide Ayas: OFF"
-flat = true
+
+[node name="ThemeBtn" type="Button" parent="RootColumn/TopStrip" unique_id=1954281731]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.921569, 0.858824, 0.698039, 1)
+theme_override_font_sizes/font_size = 15
+toggle_mode = true
+text = "Theme: Dark"
 
 [node name="CenterLayout" type="HBoxContainer" parent="RootColumn" unique_id=1085998690]
 layout_mode = 2

@@ -19,6 +19,16 @@ class_name HizbSymbol
 		queue_redraw()
 
 @onready var _icon_texture: TextureRect = get_node_or_null("%IconTexture")
+var _base_min_size: Vector2 = Vector2(26, 26)
+
+
+func _ready() -> void:
+	_base_min_size = custom_minimum_size
+
+
+func set_display_scale(scale_factor: float) -> void:
+	custom_minimum_size = _base_min_size * clampf(scale_factor, 0.5, 2.0)
+	queue_redraw()
 
 
 func _draw() -> void:

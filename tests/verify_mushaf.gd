@@ -1,5 +1,7 @@
 extends SceneTree
-## Headless verification test for inspector-editable component scenes, digits, and memorization mode.
+## Headless verification test for inspector-editable component scenes, digits, Gruvbox themes, and memorization mode.
+
+const GruvboxTheme := preload("res://scripts/gruvbox_theme.gd")
 
 func _init() -> void:
 	call_deferred("_run_tests")
@@ -102,7 +104,78 @@ func _run_tests() -> void:
 		_fail("Verse 1:1 should be visible when memorize_mode is OFF")
 		return
 
-	# Check wrapped verse page 3
+	# Check Gruvbox Dark default and subtle ayah gradient color-coding on page 2
+	var backdrop: ColorRect = reader.get_node("BlackBackdrop")
+	var page_bg: ColorRect = page.get_node("BlackBg")
+	var theme_btn: Button = reader.get_node("%ThemeBtn")
+	if not backdrop.color.is_equal_approx(GruvboxTheme.DARK_PALETTE["bg0"]):
+		_fail("Expected Gruvbox Dark bg0 on BlackBackdrop")
+		return
+	if not page_bg.color.is_equal_approx(GruvboxTheme.DARK_PALETTE["bg0"]):
+		_fail("Expected Gruvbox Dark bg0 on PageBg")
+		return
+	if theme_btn.text != "Theme: Dark":
+		_fail("Expected ThemeBtn text 'Theme: Dark', got '%s'" % theme_btn.text)
+		return
+
+	var verse_colors_dark: Dictionary = {}
+	for line in lines_box.get_children():
+		for child in line.get_children():
+			if child is WordLabel:
+				var c: Color = child.get_theme_color("font_color")
+				if c.get_luminance() < 0.45:
+					_fail("Dark mode word color luminance too low (not subtle/readable): %s" % c)
+					return
+				var v := int(child.verse_number)
+				if verse_colors_dark.has(v):
+					if not verse_colors_dark[v].is_equal_approx(c):
+						_fail("Words in same verse 1:%d should share color" % v)
+						return
+				else:
+					verse_colors_dark[v] = c
+
+	for v in range(1, 7):
+		if verse_colors_dark[v].is_equal_approx(verse_colors_dark[v + 1]):
+			_fail("Adjacent verses 1:%d and 1:%d should have distinct gradient colors" % [v, v + 1])
+			return
+
+	# Switch to Gruvbox Light while preserving memorization reveal state
+	reader.set_memorize_mode(true)
+	page.toggle_verse_visibility(1, 1)
+	reader.set_theme_mode(GruvboxTheme.Mode.LIGHT)
+	await process_frame
+
+	if theme_btn.text != "Theme: Light":
+		_fail("Expected ThemeBtn text 'Theme: Light', got '%s'" % theme_btn.text)
+		return
+	if not backdrop.color.is_equal_approx(GruvboxTheme.LIGHT_PALETTE["bg0"]):
+		_fail("Expected Gruvbox Light bg0 on BlackBackdrop")
+		return
+	if not page_bg.color.is_equal_approx(GruvboxTheme.LIGHT_PALETTE["bg0"]):
+		_fail("Expected Gruvbox Light bg0 on PageBg")
+		return
+	if not page.is_verse_visible(1, 1) or page.is_verse_visible(1, 2):
+		_fail("Theme switch should preserve revealed/hidden verse state")
+		return
+
+	var light_idx := 0
+	for line in lines_box.get_children():
+		for child in line.get_children():
+			if child is WordLabel:
+				if child.position != word_positions_before[light_idx] or child.size != word_sizes_before[light_idx]:
+					_fail("Word layout jitter after theme toggle at index %d" % light_idx)
+					return
+				if child.verse_number == 1:
+					var lc: Color = child.get_theme_color("font_color")
+					if lc.get_luminance() > 0.40:
+						_fail("Light mode revealed word should use dark ink, got %s (lum=%.3f)" % [lc, lc.get_luminance()])
+						return
+				light_idx += 1
+
+	reader.set_theme_mode(GruvboxTheme.Mode.DARK)
+	reader.set_memorize_mode(false)
+
+	# Check wrapped verse page 3 and multi-surah continuity
 	reader.go_to_page(3)
 	await process_frame
 	if footer.text != "3":
@@ -115,5 +188,37 @@ func _run_tests() -> void:
 		_fail("Wrapped verse 2:1 on page 3 should reveal")
 		return
 
-	print("VERIFY_OK: component scenes, normal digits, and memorization mode passed.")
+	var idx_s1_last: int = repo.get_global_ayah_index(1, 7)
+	var idx_s2_first: int = repo.get_global_ayah_index(2, 1)
+	if idx_s2_first != idx_s1_last + 1:
+		_fail("Expected continuous global ayah index across surah boundary (%d -> %d)" % [idx_s1_last, idx_s2_first])
+		return
+
+	# Check consistent page widths/bounds at 720x1280 across normal and dense pages
+	root.size = Vector2i(720, 1280)
+	await process_frame
+	reader.set_memorize_mode(false)
+	var cm: Control = page.get_node("ContentMargin")
+	for check_p in [2, 3, 16, 39, 638]:
+		reader.go_to_page(check_p)
+		await process_frame
+		if not page.size.is_equal_approx(Vector2(720, 1000)) or not cm.size.is_equal_approx(Vector2(720, 1000)) or not cm.position.is_equal_approx(Vector2.ZERO):
+			_fail("Page %d size/margin mismatch: page=%s cm.pos=%s cm.size=%s" % [check_p, page.size, cm.position, cm.size])
+			return
+
+	# Check AyahSymbol square rosette proportions and ink-centered digit origin
+	var sym: AyahSymbol = load("res://scenes/ayah_symbol.tscn").instantiate()
+	sym.setup("285", 2, 285)
+	root.add_child(sym)
+	await process_frame
+	if not is_equal_approx(sym.size.x, sym.size.y):
+		_fail("Expected square AyahSymbol rosette, got %s" % sym.size)
+		return
+	var origin: Vector2 = sym._compute_centered_text_origin(sym.size * 0.5, 11)
+	if origin.x <= 0.0 or origin.x >= sym.size.x * 0.5 or origin.y <= sym.size.y * 0.5 or origin.y >= sym.size.y:
+		_fail("Unexpected centered text origin for '285': %s in size %s" % [origin, sym.size])
+		return
+	sym.queue_free()
+
+	print("VERIFY_OK: component scenes, normal digits, Gruvbox Dark/Light themes, ayah gradients, consistent widths, AyahSymbol rosette, and memorization mode passed.")
 	quit(0)
