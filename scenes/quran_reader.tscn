@@ -61,7 +61,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-ratio = 0.72
+ratio = 0.6
 
 [node name="PageView" parent="RootColumn/CenterLayout/PageSlot" unique_id=1232307516 instance=ExtResource("2_page")]
 unique_name_in_owner = true
